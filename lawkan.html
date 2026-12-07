@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>LawKAN: Group-Law Layers for Composition | OccamoLab</title>
+  <meta name="description" content="Known law inside the model, learning covers only the deviation: 306 parameters, −7–36% held-out error on 4 robot platforms. Paper, code, reproduction artifact.">
+  <link rel="canonical" href="https://occamolab.org/lawkan.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="LawKAN: Group-Law Layers for Composition">
+  <meta property="og:description" content="Known law inside the model, learning covers only the deviation: 306 parameters, −7–36% held-out error on 4 robot platforms. Paper, code, reproduction artifact.">
+  <meta property="og:url" content="https://occamolab.org/lawkan.html">
+  <meta property="og:image" content="https://occamolab.org/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="LawKAN: Group-Law Layers for Composition">
+  <meta name="twitter:description" content="Known law inside the model, learning covers only the deviation: 306 parameters, −7–36% held-out error on 4 robot platforms. Paper, code, reproduction artifact.">
+  <meta name="twitter:image" content="https://occamolab.org/og-image.png">
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <link rel="stylesheet" href="style.css?v=26">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What does \"group-law layer\" mean?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "A layer built around a known transformation law with group structure, so composition cannot violate the law; the learned part only adjusts the deviation from it."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is LawKAN a physics-informed neural network?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Related family, different split: PINNs typically add a physics loss and still learn the full function; LawKAN hard-codes the law in the architecture and learns only the residual. Where the law is exact, the model is exact by construction."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can it be used outside robotics?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The pattern — exact law plus learned deviation — applies wherever a known law approximately governs the data. Robot calibration is the first fully evaluated instance; if your domain has a candidate law, contact us."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is the code available?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes — github.com/occamolab, open reproduction artifact. Commercial licensing of the method is available on request."
+        }
+      }
+    ]
+  }
+  </script>
+  <script data-goatcounter="https://occamolab.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="page">
+    <aside class="rail" aria-label="OccamoLab">
+      <a class="brand" href="/" aria-label="OccamoLab home" data-goatcounter-click="brand-home">
+        <img src="logo-mark.png" alt="OccamoLab" width="124" height="96">
+      </a>
+    </aside>
+
+    <main id="main">
+      <section class="hero doc">
+        <a class="backlink" href="/" data-goatcounter-click="back-home">← OccamoLab</a>
+        <p class="label">LawKAN</p>
+        <h1 class="hero-title">LawKAN: group-law layers — when imposing a known law pays off</h1>
+
+        <h2>The idea</h2>
+        <p>Most ML models learn everything from data. LawKAN splits the job differently: what you already know exactly — a physical law, a kinematic model, a group structure — is built into the architecture and never relearned; training adjusts only the deviation from that law. The method pays off exactly where the real system deforms an approximately correct law.</p>
+
+        <h2>How it works</h2>
+        <ul>
+          <li><strong>Base layer — the exact law.</strong> E.g. the calibrated kinematic model: known, fixed, never trained.</li>
+          <li><strong>Learned correction.</strong> A small term absorbing what the law does not contain — compliance, play, drift. 306 learned values on FR3, versus tens of thousands in a tuned MLP.</li>
+          <li><strong>Span check.</strong> A cheap pre-training test predicts from your data whether the case is a win, a tie, or a loss — before any training.</li>
+        </ul>
+
+        <h2>Results</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Platform · dataset</th><th>Held-out error</th><th>Change</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>FR3 · PhilNad, 80 poses</td><td>1.12 vs 1.33 mm</td><td>−16%</td></tr>
+              <tr><td>ABB · RobotCali, 320 range-only measurements</td><td>1.06 vs 1.20 mm</td><td>−8%</td></tr>
+              <tr><td>KUKA · MUKCa socket data</td><td>0.166 vs 0.26 mm</td><td>−36%</td></tr>
+              <tr><td>Panda · MUKCa socket data</td><td>0.330 vs 0.49 mm</td><td>−33%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note"><a href="/robot-calibration.html" data-goatcounter-click="full-calibration-context">Full calibration context →</a></p>
+
+        <h2>Limits</h2>
+        <p>On UR5 and Kinova socket data the classical fit is at least as good — we report parity as parity. Where the classical estimator sits at the noise floor (BROAD IMU, gyroscope calibration), the law layer buys a smaller model, not lower error. We do not call parity a win.</p>
+
+        <h2>Paper and reproduction</h2>
+        <p>Preprint: <a href="https://arxiv.org/abs/2611.12567" data-goatcounter-click="paper-arxiv">arXiv:2611.12567</a> (2026). Open reproduction artifact: 120 notebooks/blocks, 171 numeric checks, preregistered predictions. Code: <a href="https://github.com/occamolab" data-goatcounter-click="github-org">github.com/occamolab</a>. Commercial licensing for integration into proprietary stacks — on request.</p>
+
+        <h2>Research direction</h2>
+        <p>LawKAN is the first application of a broader OccamoLab direction: compact models in which known mathematical structure is set architecturally and learning is responsible only for the unknown part — geometric deep learning, group-equivariant architectures, parameter-efficient models.</p>
+
+        <h2>Frequently asked questions</h2>
+        <div class="faq-list">
+          <article class="faq-item">
+            <h3 class="faq-q">What does "group-law layer" mean?</h3>
+            <p class="faq-a">A layer built around a known transformation law with group structure, so composition cannot violate the law; the learned part only adjusts the deviation from it.</p>
+          </article>
+          <article class="faq-item">
+            <h3 class="faq-q">Is LawKAN a physics-informed neural network?</h3>
+            <p class="faq-a">Related family, different split: PINNs typically add a physics loss and still learn the full function; LawKAN hard-codes the law in the architecture and learns only the residual. Where the law is exact, the model is exact by construction.</p>
+          </article>
+          <article class="faq-item">
+            <h3 class="faq-q">Can it be used outside robotics?</h3>
+            <p class="faq-a">The pattern — exact law plus learned deviation — applies wherever a known law approximately governs the data. Robot calibration is the first fully evaluated instance; if your domain has a candidate law, contact us.</p>
+          </article>
+          <article class="faq-item">
+            <h3 class="faq-q">Is the code available?</h3>
+            <p class="faq-a">Yes — github.com/occamolab, open reproduction artifact. Commercial licensing of the method is available on request.</p>
+          </article>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <p>© 2026 OccamoLab · <a href="/privacy.html" data-goatcounter-click="privacy">Privacy</a> · <a href="/robot-calibration.html" data-goatcounter-click="footer-robot-calibration">Robot calibration</a> · <a href="/lawkan.html" data-goatcounter-click="footer-lawkan">LawKAN method</a></p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>Robot Arm Calibration — Accuracy, Errors, ML | OccamoLab</title>
+  <meta name="description" content="Why calibrated robots still miss: compliance, play, drift. Classical vs ML vs physics-informed calibration — measured on FR3, ABB, KUKA, Panda.">
+  <link rel="canonical" href="https://occamolab.org/robot-calibration.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Robot Arm Calibration — Accuracy, Errors, ML">
+  <meta property="og:description" content="Why calibrated robots still miss: compliance, play, drift. Classical vs ML vs physics-informed calibration — measured on FR3, ABB, KUKA, Panda.">
+  <meta property="og:url" content="https://occamolab.org/robot-calibration.html">
+  <meta property="og:image" content="https://occamolab.org/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Robot Arm Calibration — Accuracy, Errors, ML">
+  <meta name="twitter:description" content="Why calibrated robots still miss: compliance, play, drift. Classical vs ML vs physics-informed calibration — measured on FR3, ABB, KUKA, Panda.">
+  <meta name="twitter:image" content="https://occamolab.org/og-image.png">
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <link rel="stylesheet" href="style.css?v=26">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How many measurements does a calibration need?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Classical kinematic calibration wants as many independent full poses as practical. LawKAN was evaluated at 80 poses (FR3) and 320 range-only measurements (ABB). At 20–60 poses the FR3 gain is within run-to-run noise, so plan for ~80 poses for a confident comparison."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does calibration require a motion-capture system?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Full pose capture is the classical route, but not the only one — LawKAN was evaluated on range-only ABB data (RobotCali). Tell us what measurement hardware you have."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Will a learned correction work on an older robot?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Age is not the variable — deformation is. If joints and links deform under load (compliance, play), a learned correction can help; if the hardware is rigid, classical calibration already sits at the floor. The span check answers this from your data."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How is error measured on this page?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Held-out protocol: calibration poses are excluded from evaluation, and error is reported on unseen poses — the number that predicts field accuracy."
+        }
+      }
+    ]
+  }
+  </script>
+  <script data-goatcounter="https://occamolab.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="page">
+    <aside class="rail" aria-label="OccamoLab">
+      <a class="brand" href="/" aria-label="OccamoLab home" data-goatcounter-click="brand-home">
+        <img src="logo-mark.png" alt="OccamoLab" width="124" height="96">
+      </a>
+    </aside>
+
+    <main id="main">
+      <section class="hero doc">
+        <a class="backlink" href="/" data-goatcounter-click="back-home">← OccamoLab</a>
+        <p class="label">Calibration</p>
+        <h1 class="hero-title">Robot arm calibration: what limits positioning accuracy and how to move it</h1>
+
+        <h2>What calibration does</h2>
+        <p>Industrial robot arms are controlled through a kinematic model — the nominal geometry of links and joints. Calibration estimates that model's parameters from measurements: link lengths, joint offsets, tool and sensor transforms. The classical pipeline (pose capture, least-squares fit) recovers the nominal geometry well — and for rigid, well-built hardware this is where the story ends.</p>
+
+        <h2>Where the accuracy floor comes from</h2>
+        <p>A calibrated model can still miss the target. The residual error is not in the geometry — it is in the physics the model leaves out: elastic compliance under load, joint play and backlash, thermal drift, manufacturing tolerances. The classical estimator fits a law that assumes rigid, ideal hardware; wherever real hardware deforms, that assumption becomes an accuracy floor. Fitting the same law harder does not remove it — the missing physics is not in the law.</p>
+
+        <h2>Three approaches</h2>
+        <ul>
+          <li><strong>Classical calibration.</strong> Exact law, no learned part. Strong where hardware is rigid; floored where it deforms.</li>
+          <li><strong>Black-box ML.</strong> An MLP fits deviations but must constrain tens of thousands of parameters from data; at small sample sizes it overfits and generalizes poorly to poses outside the calibration set.</li>
+          <li><strong>Physics-informed correction (LawKAN).</strong> Keeps the exact law and learns only the deviation — 306 learned values on FR3. Diagnostic by design: the correction shows where and how the hardware departs from the nominal law, not just a black-box gain.</li>
+        </ul>
+
+        <h2>Measured results</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Platform · dataset</th><th>Held-out error</th><th>Change</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>FR3 · PhilNad, 80 poses</td><td>1.12 vs 1.33 mm</td><td>−16%</td></tr>
+              <tr><td>ABB · RobotCali, 320 range-only measurements</td><td>1.06 vs 1.20 mm</td><td>−8%</td></tr>
+              <tr><td>KUKA · MUKCa socket data</td><td>0.166 vs 0.26 mm</td><td>−36%</td></tr>
+              <tr><td>Panda · MUKCa socket data</td><td>0.330 vs 0.49 mm</td><td>−33%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Held-out protocol: error measured on poses not used for calibration. MUKCa: single unit per vendor. Code for each dataset is linked on the <a href="/" data-goatcounter-click="main-code">main page</a>.</p>
+
+        <h2>When it does not help</h2>
+        <p>Not every setup deforms the kinematic law. On UR5 and Kinova socket data the classical fit is at least as good — LawKAN matches it (parity), with the smaller model as the only gain. Where the classical estimator already sits at the noise floor (BROAD IMU, gyroscope calibration), the law layer buys compactness, not accuracy. A pre-training span check on your data says which case you are in — before any pilot.</p>
+
+        <h2>Evaluate on your robot</h2>
+        <ol>
+          <li>Send a calibration dataset or a description of your setup — robot model, poses, measurement type.</li>
+          <li>We run the span check and tell you whether a law-and-deformation structure exists.</li>
+          <li>If it does, a pilot on your data under the same held-out protocol.</li>
+        </ol>
+        <p>Contact: <a href="mailto:hello@occamolab.org" data-goatcounter-click="email-hello">hello@occamolab.org</a> · Code: <a href="https://github.com/occamolab" data-goatcounter-click="github-org">github.com/occamolab</a> · Method details: <a href="/lawkan.html" data-goatcounter-click="method-details">/lawkan</a></p>
+
+        <h2>Frequently asked questions</h2>
+        <div class="faq-list">
+          <article class="faq-item">
+            <h3 class="faq-q">How many measurements does a calibration need?</h3>
+            <p class="faq-a">Classical kinematic calibration wants as many independent full poses as practical. LawKAN was evaluated at 80 poses (FR3) and 320 range-only measurements (ABB). At 20–60 poses the FR3 gain is within run-to-run noise, so plan for ~80 poses for a confident comparison.</p>
+          </article>
+          <article class="faq-item">
+            <h3 class="faq-q">Does calibration require a motion-capture system?</h3>
+            <p class="faq-a">Full pose capture is the classical route, but not the only one — LawKAN was evaluated on range-only ABB data (RobotCali). Tell us what measurement hardware you have.</p>
+          </article>
+          <article class="faq-item">
+            <h3 class="faq-q">Will a learned correction work on an older robot?</h3>
+            <p class="faq-a">Age is not the variable — deformation is. If joints and links deform under load (compliance, play), a learned correction can help; if the hardware is rigid, classical calibration already sits at the floor. The span check answers this from your data.</p>
+          </article>
+          <article class="faq-item">
+            <h3 class="faq-q">How is error measured on this page?</h3>
+            <p class="faq-a">Held-out protocol: calibration poses are excluded from evaluation, and error is reported on unseen poses — the number that predicts field accuracy.</p>
+          </article>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <p>© 2026 OccamoLab · <a href="/privacy.html" data-goatcounter-click="privacy">Privacy</a> · <a href="/robot-calibration.html" data-goatcounter-click="footer-robot-calibration">Robot calibration</a> · <a href="/lawkan.html" data-goatcounter-click="footer-lawkan">LawKAN method</a></p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
