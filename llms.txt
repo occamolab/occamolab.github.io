@@ -1,0 +1,27 @@
+# OccamoLab
+
+> Independent research group building compact, law-constrained machine learning:
+> known mathematical structure is built into the model architecture; learning
+> covers only the unknown deviation. First application: LawKAN for robot-arm
+> calibration — 7–36% lower held-out error on FR3, ABB, KUKA and Panda.
+
+## Method
+- [LawKAN: group-law layers](https://occamolab.org/lawkan.html): exact law in the
+  architecture, learned correction of 306 values; span check predicts win/tie/loss
+  before training. Preprint arXiv:2611.12567.
+- [Robot arm calibration](https://occamolab.org/robot-calibration.html): what limits
+  positioning accuracy (compliance, play, drift) and how a physics-informed
+  correction moves the accuracy floor.
+
+## Results (held-out protocol)
+- FR3 (PhilNad, 80 poses): 1.12 vs 1.33 mm, −16%
+- ABB (RobotCali, 320 range-only measurements): 1.06 vs 1.20 mm, −8%
+- KUKA (MUKCa): 0.166 vs 0.26 mm, −36%; Panda: 0.330 vs 0.49 mm, −33%
+- Parity (no degradation) on UR5 and Kinova.
+
+## Resources
+- [Paper and reproduction artifact](https://arxiv.org/abs/2611.12567): 120 blocks,
+  171 numeric checks, preregistered predictions.
+- [Code](https://github.com/occamolab): open reproduction artifact; commercial
+  licensing on request.
+- Contact: hello@occamolab.org
