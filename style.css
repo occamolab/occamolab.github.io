@@ -146,14 +146,14 @@ main { grid-area: main; min-width: 0; }
   font-weight: 400;
 }
 
-.lawkan, .cases, .fit, .contact {
+.lawkan, .cases, .faq, .fit, .contact {
   position: relative;
   margin-top: 3rem;
   padding-top: 1.5rem;
 }
 
 /* A knot on the axis, with a hairline running left into the content. */
-.lawkan::before, .cases::before, .fit::before, .contact::before, .site-footer::before {
+.lawkan::before, .cases::before, .faq::before, .fit::before, .contact::before, .site-footer::before {
   content: "";
   position: absolute;
   top: 0;
@@ -162,7 +162,7 @@ main { grid-area: main; min-width: 0; }
   height: 1px;
   background: var(--line);
 }
-.lawkan::after, .cases::after, .fit::after, .contact::after, .site-footer::after {
+.lawkan::after, .cases::after, .faq::after, .fit::after, .contact::after, .site-footer::after {
   content: "";
   position: absolute;
   top: -3px;
@@ -371,6 +371,30 @@ main { grid-area: main; min-width: 0; }
 .limits { max-width: 42rem; margin-top: 1rem; }
 .limits p { margin: 0; color: var(--muted); font-size: .92rem; }
 
+.faq-list {
+  max-width: 42rem;
+  display: grid;
+  gap: 1rem;
+}
+.faq-item {
+  padding-top: .9rem;
+  border-top: 1px solid #1c1c1c;
+}
+.faq-q {
+  margin: 0 0 .4rem;
+  font-family: var(--display);
+  font-size: .98rem;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -.01em;
+}
+.faq-a {
+  margin: 0;
+  color: var(--muted);
+  font-size: .92rem;
+  line-height: 1.55;
+}
+
 .fit-list {
   max-width: 42rem;
   margin: 0 0 1.6rem;
@@ -504,10 +528,10 @@ main { grid-area: main; min-width: 0; }
   .brand img { height: 72px; }
   .hero { padding-top: .5rem; }
   .hero-copy { font-size: 1.05rem; }
-  .lawkan, .cases, .fit, .contact { margin-top: 2.5rem; border-top: 1px solid var(--line); }
+  .lawkan, .cases, .faq, .fit, .contact { margin-top: 2.5rem; border-top: 1px solid var(--line); }
   .site-footer { border-top: 1px solid var(--line); }
-  .lawkan::before, .cases::before, .fit::before, .contact::before, .site-footer::before,
-  .lawkan::after, .cases::after, .fit::after, .contact::after, .site-footer::after { display: none; }
+  .lawkan::before, .cases::before, .faq::before, .fit::before, .contact::before, .site-footer::before,
+  .lawkan::after, .cases::after, .faq::after, .fit::after, .contact::after, .site-footer::after { display: none; }
   .case-grid, .form-row { grid-template-columns: 1fr; }
 }
 

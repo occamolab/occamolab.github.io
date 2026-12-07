@@ -23,7 +23,7 @@
   <meta name="twitter:image:alt" content="Robot-arm calibration without the accuracy floor — OccamoLab">
   <link rel="icon" href="logo.png" type="image/png">
   <link rel="apple-touch-icon" href="logo.png">
-  <link rel="stylesheet" href="style.css?v=24">
+  <link rel="stylesheet" href="style.css?v=25">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -55,6 +55,62 @@
         "url": "https://arxiv.org/abs/2611.12567",
         "sameAs": ["https://github.com/occamolab/lawkan"],
         "isPartOf": {"@type": "Periodical", "name": "arXiv", "issn": "2331-8422"}
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How does robot calibration account for mechanical compliance?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Classical kinematic calibration fits a law that assumes rigid, ideal hardware. Where real joints deform under load — compliance, play, drift — that assumption becomes the accuracy floor. LawKAN keeps the exact kinematic model and learns only the deviation from it, so the correction absorbs real deformation instead of approximating it away."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is the difference between kinematic calibration and deformation compensation?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Kinematic calibration estimates the parameters of the nominal model — link lengths, joint offsets. Deformation compensation models what the nominal law does not contain: elastic compliance, backlash, thermal drift. LawKAN separates the two structurally — the law stays exact, and the learned part is only the deformation."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can machine learning improve robot positioning accuracy?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Where hardware deforms the kinematic law, yes — measured on poses not used for calibration. On FR3: 1.12 vs 1.33 mm held-out error at 80 poses (−16%). On KUKA and Panda socket data: −36% and −33%. Where the classical fit already sits at the noise floor, the result is parity, not lower error — and we report it as such."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does LawKAN compare with classical calibration and tuned MLPs?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The classical estimator is kept as the base layer; LawKAN adds a small learned correction on top of it. Compared with a tuned MLP in the same role, the correction uses 306 learned values instead of tens of thousands — which matters at small sample sizes and on the edge."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does LawKAN work with different robot manufacturers?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Evaluated on FR3, ABB, KUKA and Panda, with parity — no degradation — on UR5 and Kinova. The method is not vendor-specific: what matters is whether the setup deforms the kinematic law."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How can I evaluate LawKAN on my robot?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Send a calibration dataset or a description of your setup. We first check whether a law-and-deformation structure exists, then run a pilot on your data. If the structure is not there, we say so before any pilot."
+        }
       }
     ]
   }
@@ -205,6 +261,37 @@
             not lower error. On UR5 and Kinova sockets the classical fit is at least as good.
             Parity is still useful, but we do not call it a win.
           </p>
+        </div>
+      </section>
+
+      <section id="faq" class="faq">
+        <p class="label">FAQ</p>
+        <h2 class="lead">Frequently asked questions</h2>
+        <div class="faq-list">
+          <article class="faq-item">
+            <h3 class="faq-q">How does robot calibration account for mechanical compliance?</h3>
+            <p class="faq-a">Classical kinematic calibration fits a law that assumes rigid, ideal hardware. Where real joints deform under load — compliance, play, drift — that assumption becomes the accuracy floor. LawKAN keeps the exact kinematic model and learns only the deviation from it, so the correction absorbs real deformation instead of approximating it away.</p>
+          </article>
+          <article class="faq-item">
+            <h3 class="faq-q">What is the difference between kinematic calibration and deformation compensation?</h3>
+            <p class="faq-a">Kinematic calibration estimates the parameters of the nominal model — link lengths, joint offsets. Deformation compensation models what the nominal law does not contain: elastic compliance, backlash, thermal drift. LawKAN separates the two structurally — the law stays exact, and the learned part is only the deformation.</p>
+          </article>
+          <article class="faq-item">
+            <h3 class="faq-q">Can machine learning improve robot positioning accuracy?</h3>
+            <p class="faq-a">Where hardware deforms the kinematic law, yes — measured on poses not used for calibration. On FR3: 1.12 vs 1.33 mm held-out error at 80 poses (−16%). On KUKA and Panda socket data: −36% and −33%. Where the classical fit already sits at the noise floor, the result is parity, not lower error — and we report it as such.</p>
+          </article>
+          <article class="faq-item">
+            <h3 class="faq-q">How does LawKAN compare with classical calibration and tuned MLPs?</h3>
+            <p class="faq-a">The classical estimator is kept as the base layer; LawKAN adds a small learned correction on top of it. Compared with a tuned MLP in the same role, the correction uses 306 learned values instead of tens of thousands — which matters at small sample sizes and on the edge.</p>
+          </article>
+          <article class="faq-item">
+            <h3 class="faq-q">Does LawKAN work with different robot manufacturers?</h3>
+            <p class="faq-a">Evaluated on FR3, ABB, KUKA and Panda, with parity — no degradation — on UR5 and Kinova. The method is not vendor-specific: what matters is whether the setup deforms the kinematic law.</p>
+          </article>
+          <article class="faq-item">
+            <h3 class="faq-q">How can I evaluate LawKAN on my robot?</h3>
+            <p class="faq-a">Send a calibration dataset or a description of your setup. We first check whether a law-and-deformation structure exists, then run a pilot on your data. If the structure is not there, we say so before any pilot.</p>
+          </article>
         </div>
       </section>
 
