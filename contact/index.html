@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>Start a conversation — OccamoLab</title>
+  <meta name="description" content="Tell us what you are working on. We take a first look and say whether a LawKAN pilot makes sense.">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://occamolab.org/contact/">
+  <link rel="icon" href="/logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="/logo.png">
+  <link rel="stylesheet" href="/style.css?v=27">
+  <script data-goatcounter="https://occamolab.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="page">
+    <aside class="rail" aria-label="OccamoLab">
+      <a class="brand" href="/" aria-label="OccamoLab home" data-goatcounter-click="brand-home">
+        <img src="/logo-mark.png" alt="OccamoLab" width="124" height="96">
+      </a>
+    </aside>
+
+    <main id="main">
+      <nav class="topnav" aria-label="Primary">
+        <a href="/lawkan.html">Method</a>
+        <a href="/robot-calibration.html">Calibration</a>
+      </nav>
+
+      <section class="hero doc">
+        <p class="label">Start a conversation</p>
+        <h1 class="hero-title">Could this work for you?</h1>
+        <p class="section-note">
+          Tell us what you’re working on. We’ll take a first look and say whether a pilot
+          makes sense.
+        </p>
+        <ol class="fit-list">
+          <li>Tell us what you’re working on.</li>
+          <li>We take a first look: is there a law and a deformation?</li>
+          <li>If it fits, a pilot on your data.</li>
+        </ol>
+
+        <form id="fit-form" class="fit-form" action="https://formspree.io/f/mdegedyy" method="POST" novalidate>
+          <input type="hidden" name="case_id" value="contact">
+          <input type="hidden" name="_subject" value="Website request — OccamoLab">
+          <p id="case-note" class="case-note" hidden></p>
+          <div class="form-row">
+            <label>Name<input name="name" autocomplete="name" required></label>
+            <label>Email<input name="email" type="email" autocomplete="email" required></label>
+          </div>
+          <div class="form-row">
+            <label>Organisation (optional)<input name="org" autocomplete="organization"></label>
+            <label>What would you like to discuss?
+              <select name="request">
+                <option>Just exploring</option>
+                <option>Whether it fits my task</option>
+                <option>A possible pilot</option>
+                <option>Integration</option>
+                <option>Licensing</option>
+              </select>
+            </label>
+          </div>
+          <label>What are you working on? (optional)<textarea name="task" rows="4" placeholder="A sentence is enough."></textarea></label>
+          <label>Link or data (optional)<textarea name="data" rows="2"></textarea></label>
+          <div class="hp" aria-hidden="true">
+            <label>Website<input name="_gotcha" tabindex="-1" autocomplete="off"></label>
+          </div>
+          <label class="consent">
+            <input type="checkbox" name="consent" required>
+            I agree to be contacted about this request. No sensitive data is sent.
+          </label>
+          <p class="form-note">We reply in 1–2 business days. This form is processed by Formspree — see <a href="/privacy.html">Privacy</a>.</p>
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+          <p id="form-success" class="form-success" role="status" hidden>
+            Thanks — we’ll reply in 1–2 business days.
+          </p>
+          <button class="button primary" type="submit" data-goatcounter-click="contact-submit">Send message</button>
+        </form>
+
+        <p class="note">Prefer email? <a href="mailto:hello@occamolab.org" data-goatcounter-click="email-hello">hello@occamolab.org</a> · <a href="https://github.com/occamolab" data-goatcounter-click="github-org">github.com/occamolab</a></p>
+      </section>
+
+      <footer class="site-footer">
+        <p>© 2026 OccamoLab · <a href="/privacy.html" data-goatcounter-click="privacy">Privacy</a> · <a href="/contact/" data-goatcounter-click="footer-contact">Contact</a> · <a href="/robot-calibration.html" data-goatcounter-click="footer-robot-calibration">Robot calibration</a> · <a href="/lawkan.html" data-goatcounter-click="footer-lawkan">LawKAN method</a></p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const form = document.getElementById('fit-form');
+      if (!form) return;
+      const errorBox = document.getElementById('form-error');
+      const successBox = document.getElementById('form-success');
+      const button = form.querySelector('button[type="submit"]');
+      const caseNote = document.getElementById('case-note');
+      const get = (k) => (new FormData(form).get(k) || '').toString().trim();
+      let started = false;
+
+      form.addEventListener('focusin', function () {
+        if (started) return;
+        started = true;
+        if (window.goatcounter && window.goatcounter.count) {
+          window.goatcounter.count({ path: 'form-start', event: true });
+        }
+      });
+
+      document.querySelectorAll('[data-case]').forEach(function (link) {
+        link.addEventListener('click', function () {
+          const caseField = form.querySelector('[name="case_id"]');
+          const requestField = form.querySelector('[name="request"]');
+          if (caseField) caseField.value = link.getAttribute('data-case');
+          if (requestField && link.getAttribute('data-request')) {
+            requestField.value = link.getAttribute('data-request');
+          }
+          const card = link.closest('.case-card');
+          const meta = card && card.querySelector('.case-meta');
+          if (caseNote && meta) {
+            caseNote.textContent = 'From: ' + meta.textContent.trim();
+            caseNote.hidden = false;
+          }
+        });
+      });
+
+      function fail(message, field) {
+        errorBox.textContent = message;
+        errorBox.hidden = false;
+        if (field) field.focus();
+      }
+
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        errorBox.hidden = true;
+        if (get('_gotcha')) return; // honeypot: silently ignore bots
+        if (!get('name')) return fail('Please enter your name.', form.querySelector('[name="name"]'));
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(get('email'))) {
+          return fail('Please enter a valid email address.', form.querySelector('[name="email"]'));
+        }
+        if (!get('consent')) {
+          return fail('Please accept the contact consent.', form.querySelector('[name="consent"]'));
+        }
+        const subject = ['Website request', get('case_id') !== 'other' ? get('case_id') : '',
+                         get('org')].filter(Boolean).join(' — ');
+        form.querySelector('[name="_subject"]').value = subject;
+        const label = button.textContent;
+        button.disabled = true;
+        button.textContent = 'Sending…';
+        try {
+          const response = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: { Accept: 'application/json' }
+          });
+          if (!response.ok) {
+            const data = await response.json().catch(function () { return {}; });
+            throw new Error(data.error || 'Request failed');
+          }
+          form.hidden = true;
+          successBox.hidden = false;
+          if (window.goatcounter && window.goatcounter.count) {
+            window.goatcounter.count({ path: 'lead-submit', event: true });
+          }
+        } catch (err) {
+          fail('Something went wrong — email hello@occamolab.org.', null);
+        } finally {
+          button.disabled = false;
+          button.textContent = label;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
